@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusShelf</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Roboto', sans-serif; margin:0; padding:0; background: #f5f5f5; color:#333; }
+#loginPage { display:flex; justify-content:center; align-items:center; height:100vh; background: linear-gradient(135deg, #e9ecef, #f5f5f5);}
+.login-box { background:white; padding:35px; width:350px; border-radius:15px; box-shadow:0 12px 25px rgba(0,0,0,0.15); text-align:center; transition: transform 0.3s;}
+.login-box:hover { transform:translateY(-5px); box-shadow:0 15px 30px rgba(0,0,0,0.2);}
+input { width:90%; padding:12px; margin:12px 0; border-radius:8px; border:1px solid #bbb; font-size:16px; }
+button { width:95%; padding:12px; margin-top:15px; border:none; border-radius:10px; background:#6c757d; color:white; font-weight:bold; cursor:pointer; transition:0.3s; }
+button:hover { background:#495057; }
+.page { display:none; padding:25px; }
+h1 { text-align:center; margin-bottom:25px; color:#495057; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:20px; margin-top:20px; }
+.card { background:#ffffff; padding:25px; border-radius:15px; text-align:center; font-size:18px; font-weight:bold; box-shadow:0 5px 15px rgba(0,0,0,0.1); cursor:pointer; transition:all 0.3s; display:flex; flex-direction:column; justify-content:center; align-items:center;}
+.card:hover { transform:translateY(-5px); box-shadow:0 10px 20px rgba(0,0,0,0.15); background:#e9ecef;}
+.book-item { background:white; padding:15px 20px; border-radius:12px; margin-bottom:15px; box-shadow:0 3px 8px rgba(0,0,0,0.1); display:flex; justify-content:space-between; align-items:center; transition: transform 0.2s;}
+.book-item:hover { transform:translateY(-3px); box-shadow:0 6px 12px rgba(0,0,0,0.15);}
+.add-btn { background:#28a745; color:white; border:none; border-radius:8px; padding:6px 12px; cursor:pointer; display:flex; align-items:center; transition:0.3s; font-weight:bold;}
+.add-btn:hover { background:#1e7e34; }
+#cartItems p { background:white; padding:12px; border-radius:12px; margin-bottom:12px; box-shadow:0 3px 10px rgba(0,0,0,0.1);}
+.back-btn { background:#6c757d; color:white; border:none; border-radius:10px; padding:8px 16px; cursor:pointer; margin-bottom:20px; transition:0.3s; font-weight:bold;}
+.back-btn:hover { background:#495057; }
+.toast { position:fixed; bottom:25px; right:25px; background: rgba(0,0,0,0.85); color:white; padding:14px 22px; border-radius:12px; opacity:0; z-index:1000; transition:opacity 0.5s; font-weight:bold;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-box">
+    <h2>CampusShelf Login</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="dashboardPage" class="page">
+  <h1 id="welcomeMessage">Welcome!</h1>
+  <div class="grid">
+    <div class="card" onclick="openHome()">🏠<span style="margin-top:8px;">Home</span></div>
+    <div class="card" onclick="openCartPage()">🛒<span style="margin-top:8px;">My Cart</span></div>
+    <div class="card" onclick="openNotifications()">🔔<span style="margin-top:8px;">Notifications</span></div>
+    <div class="card" onclick="openNews()">📰<span style="margin-top:8px;">Latest News</span></div>
+  </div>
+</div>
+
+<!-- SUBJECTS PAGE -->
+<div id="subjectsPage" class="page">
+  <h1>Subjects</h1>
+  <button class="back-btn" onclick="backToDashboard()">⬅ Back</button>
+  <div class="grid">
+    <div class="card" onclick="openSubject('PHYSICS')">PHYSICS</div>
+    <div class="card" onclick="openSubject('CHEMISTRY')">CHEMISTRY</div>
+    <div class="card" onclick="openSubject('MATHEMATICS')">MATHEMATICS</div>
+    <div class="card" onclick="openSubject('TECHNICAL COMMUNICATION')">TECHNICAL COMMUNICATION</div>
+    <div class="card" onclick="openSubject('PROGRAMMING FOR PROBLEM SOLVING')">PROGRAMMING FOR PROBLEM SOLVING</div>
+    <div class="card" onclick="openSubject('DATA SCIENCE AND ALGORITHMS')">DATA SCIENCE & ALGORITHMS</div>
+    <div class="card" onclick="openSubject('PROGRAMMING METHODOLOGY')">PROGRAMMING METHODOLOGY</div>
+    <div class="card" onclick="openSubject('ELECTRONICS')">ELECTRONICS</div>
+    <div class="card" onclick="openSubject('ENGINEERING DRAWING')">ENGINEERING DRAWING</div>
+    <div class="card" onclick="openSubject('INTRODUCTION TO WEB PROGRAMMING')">WEB PROGRAMMING</div>
+  </div>
+</div>
+
+<!-- BOOK PAGE -->
+<div id="bookPage" class="page">
+  <h1 id="subjectTitle"></h1>
+  <button class="back-btn" onclick="backToSubjects()">⬅ Back</button>
+  <div id="bookList"></div>
+</div>
+
+<!-- CART PAGE -->
+<div id="cartPage" class="page">
+  <h1>My Cart</h1>
+  <button class="back-btn" onclick="backToDashboard()">⬅ Back</button>
+  <div id="cartItems"></div>
+</div>
+
+<!-- NOTIFICATIONS PAGE -->
+<div id="notificationsPage" class="page">
+  <h1>Notifications</h1>
+  <button class="back-btn" onclick="backToDashboard()">⬅ Back</button>
+  <div class="grid" id="notificationsList"></div>
+</div>
+
+<!-- NEWS PAGE -->
+<div id="newsPage" class="page">
+  <h1>Latest News</h1>
+  <button class="back-btn" onclick="backToDashboard()">⬅ Back</button>
+  <div class="grid" id="newsList"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let cart = [];
+let usernameGlobal = "";
+const toastEl = document.getElementById('toast');
+
+const subjects = {
+  "PHYSICS":[
+    ["Concepts of Physics","H.C. Verma"],["Fundamentals of Physics","Halliday & Resnick"],
+    ["Physics for Scientists and Engineers","Tipler"],["University Physics","Young & Freedman"],
+    ["Introduction to Electrodynamics","Griffiths"],["Classical Mechanics","Goldstein"],
+    ["Modern Physics","Kenneth Krane"],["Optics","Hecht"],["Thermodynamics","Cengel"],["Mathematical Physics","Sadri"]
+  ],
+  "CHEMISTRY":[
+    ["Organic Chemistry","Morrison & Boyd"],["Physical Chemistry","Atkins"],
+    ["Inorganic Chemistry","Shriver"],["Chemistry: The Central Science","Brown"],["Analytical Chemistry","Skoog"],
+    ["Bioorganic Chemistry","Silverman"],["Environmental Chemistry","Mason"],["Industrial Chemistry","Bahl"],["Polymer Chemistry","Fried"],["Medicinal Chemistry","Patrick"]
+  ],
+  "MATHEMATICS":[
+    ["Engineering Mathematics","B.S. Grewal"],["Calculus","James Stewart"],["Linear Algebra","Gilbert Strang"],
+    ["Discrete Mathematics","Rosen"],["Probability & Statistics","Ross"],["Complex Analysis","Ahlfors"],
+    ["Numerical Methods","S. S. Sastry"],["Differential Equations","Boyce"],["Vector Calculus","Marsden"],["Topology","Munkres"]
+  ],
+  "TECHNICAL COMMUNICATION":[
+    ["Technical Communication","Meenakshi Raman"],["Effective Communication","Murphy"],["Business Communication","Lesikar"],
+    ["Professional Writing","Guffey"],["Writing for Engineers","McMurrey"],["Presentation Skills","Carnegie"],
+    ["Technical Writing 101","Davis"],["Report Writing","Bovee"],["Interpersonal Skills","Adler"],["Communication Skills","Thill"]
+  ],
+  "PROGRAMMING FOR PROBLEM SOLVING":[
+    ["Let Us C","Yashwant Kanetkar"],["C Programming Absolute","Harry H. Chaudhary"],["Programming in C","K. N. King"],
+    ["C by Example","Al Kelley"],["Mastering C","Kernighan & Ritchie"],["Advanced C Programming","Peter"],
+    ["Problem Solving in C","Ali"],["C Programming Bootcamp","Rob"],["C Projects","Sharma"],["C Basics for Engineers","Miller"]
+  ],
+  "DATA SCIENCE AND ALGORITHMS":[
+    ["Introduction to Algorithms","CLRS"],["Data Science from Scratch","Joel Grus"],["Python Data Science Handbook","Jake VanderPlas"],
+    ["Machine Learning Yearning","Andrew Ng"],["Pattern Recognition","Bishop"],["Data Mining Concepts","Han"],
+    ["Algorithms Unlocked","Cormen"],["Deep Learning","Goodfellow"],["Statistics for Data Science","James"],["Practical Statistics","McClave"]
+  ],
+  "PROGRAMMING METHODOLOGY":[
+    ["Clean Code","Robert C. Martin"],["Code Complete","Steve McConnell"],["The Pragmatic Programmer","Andrew Hunt"],
+    ["Refactoring","Martin Fowler"],["Design Patterns","GoF"],["Agile Software Development","Robert Martin"],
+    ["Introduction to Software Engineering","Sommerville"],["Object-Oriented Design","Booch"],["Programming Principles","Wirth"],["Software Testing","Beizer"]
+  ],
+  "ELECTRONICS":[
+    ["Basic Electronics","Sedra & Smith"],["Microelectronics","Millman"],["Electronic Devices","Boylestad"],
+    ["Analog Circuits","Horowitz"],["Digital Design","M. Mano"],["Embedded Systems","Peatman"],
+    ["Circuit Analysis","Hayt"],["Communication Systems","Proakis"],["Power Electronics","Rashid"],["Instrumentation","Williamson"]
+  ],
+  "ENGINEERING DRAWING":[
+    ["Engineering Drawing","N.D. Bhatt"],["Engineering Graphics","K.L. Narayana"],["Technical Drawing","Giesecke"],
+    ["Manual Drafting","French & Vierck"],["Engineering Drawing Practice","Shah"],["Engineering Drawing and Graphics","Venugopal"],
+    ["Fundamentals of Engineering Drawing","Gill P"],["Engineering Drawing Techniques","Jones"],["Machine Drawing","Narayana"],["Mechanical Drawing","Kannaiah"]
+  ],
+  "INTRODUCTION TO WEB PROGRAMMING":[
+    ["HTML & CSS","Jon Duckett"],["JavaScript: The Good Parts","Douglas Crockford"],["Learning PHP, MySQL & JavaScript","Robin Nixon"],
+    ["Web Development with Node & Express","Ethan Brown"],["Eloquent JavaScript","Marijn Haverbeke"],["Python Web Development","Miguel Grinberg"],
+    ["React Up & Running","Stoyan Stefanov"],["Vue.js: Up & Running","Callum Macrae"],["Fullstack Web Development","Colt Steele"],["Modern Web Design","Tobias Ahlin"]
+  ]
+};
+
+const notifications = [
+  "New book added to CampusShelf!",
+  "Reminder: Return books before semester end.",
+  "Council meeting this Friday for Student Tech Council."
+];
+
+const news = [
+  "🎯 UMIT Hackathon 2025: Dec 10–11",
+  "📊 Workshop on Data Science: Nov 30",
+  "🎭 Cultural Council Fest: Dec 5",
+  "🚀 Innovation Council Pitch: Jan 15",
+  "🤖 Robotics Club Arduino Challenge: Dec 20"
+];
+
+function login(){
+  const u=document.getElementById("username").value;
+  const p=document.getElementById("password").value;
+  if(u && u===p){
+    usernameGlobal = u;
+    document.getElementById('welcomeMessage').innerText = `Welcome, ${usernameGlobal}!`;
+    showPage("dashboardPage");
+  }
+  else alert("Username and password must be the same!");
+}
+
+function showPage(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById(pageId).style.display='block';
+}
+
+function openHome(){ showPage('subjectsPage'); }
+function openCartPage(){ displayCart(); showPage('cartPage'); }
+function openNotifications(){ displayNotifications(); showPage('notificationsPage'); }
+function openNews(){ displayNews(); showPage('newsPage'); }
+
+function openSubject(subject){
+  showPage('bookPage');
+  document.getElementById('subjectTitle').innerText=subject;
+  const list=document.getElementById('bookList');
+  list.innerHTML="";
+  subjects[subject].forEach(b=>{
+    const [title, author]=b;
+    const item=document.createElement('div');
+    item.className='book-item';
+    item.innerHTML=`<div><b>${title}</b> by ${author}</div><button class="add-btn" onclick="addToCart('${title}','${author}')">🛒 Add to Cart</button>`;
+    list.appendChild(item);
+  });
+}
+
+function addToCart(book, author){
+  const today=new Date();
+  const expiry=new Date(); expiry.setDate(today.getDate()+10);
+  cart.push({name:book, author:author, issued:today, expiry:expiry});
+  showToast(`"${book}" added to cart!`);
+}
+
+function displayCart(){
+  const area=document.getElementById('cartItems');
+  area.innerHTML="";
+  if(cart.length===0){ area.innerHTML="<p>Your cart is empty.</p>"; return; }
+  cart.forEach(item=>{
+    const now=new Date();
+    const diff=Math.ceil((item.expiry-now)/(1000*60*60*24));
+    area.innerHTML+=`<p><b>${item.name}</b> by ${item.author}<br>Issued: ${item.issued.toLocaleDateString()} | Expires: ${item.expiry.toLocaleDateString()} | Days left: ${diff}</p>`;
+  });
+}
+
+function displayNotifications(){
+  const area=document.getElementById('notificationsList');
+  area.innerHTML="";
+  notifications.forEach(n=>{
+    const div=document.createElement('div');
+    div.className='card'; div.style.fontSize='16px';
+    div.innerText=n; area.appendChild(div);
+  });
+  // Add cart expiry info in notifications
+  cart.forEach(item=>{
+    const now=new Date();
+    const diff=Math.ceil((item.expiry-now)/(1000*60*60*24));
+    const div=document.createElement('div');
+    div.className='card'; div.style.fontSize='16px';
+    div.innerText=`${usernameGlobal}, your book "${item.name}" expires in ${diff} day(s)`;
+    area.appendChild(div);
+  });
+}
+
+function displayNews(){
+  const area=document.getElementById('newsList'); area.innerHTML="";
+  news.forEach(n=>{
+    const div=document.createElement('div'); div.className='card'; div.style.fontSize='16px'; div.innerText=n; area.appendChild(div);
+  });
+}
+
+function backToDashboard(){ showPage('dashboardPage'); }
+function backToSubjects(){ showPage('subjectsPage'); }
+
+function showToast(msg){ toastEl.innerText=msg; toastEl.style.opacity='1'; setTimeout(()=>{toastEl.style.opacity='0';},2000); }
+</script>
+
+</body>
+</html>
